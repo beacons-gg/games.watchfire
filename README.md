@@ -1,3 +1,5 @@
+![Watchfire: pixel-art campfires burning under a night sky. Somewhere in the world, a fire is about to go out.](listing/images/banner.png)
+
 # Watchfire
 
 > Somewhere in the world, a fire is about to go out. You have three logs today.
@@ -6,7 +8,7 @@ Watchfire is a BBS-style door game played in a terminal, either on your own comp
 
 ![The main screen: an animated fire, 22 fires burning, and the fires nearest Edinburgh with how long each has left](docs/images/main.png)
 
-Watchfire runs on [Beacon](https://beacons.gg), and it's also an example of building a game on it. Fires live in Beacon rooms, where room policies enforce the game rules. Watchfire has no game backend of its own.
+Watchfire runs on [Beacon](https://beacons.gg), where it has a page in the [games directory](https://beacons.gg/games/watchfire-door), and it's also an example of building a game on Beacon. Fires live in Beacon rooms, where room policies enforce the game rules. Beyond Beacon, Watchfire needs no dedicated game server.
 
 ## Play
 
