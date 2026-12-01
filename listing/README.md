@@ -10,6 +10,9 @@ screenshots 1140 × 720, in order by their number). `submit.sh` sends it all; th
 EMAIL=you@example.org listing/submit.sh   # once; afterwards edit through the edit link
 ```
 
+To change the listing later, edit `data.json` and run `listing/edit.sh`: it sends the fields (not the
+images) with the token in `answer.json`. Once the game is listed, a change waits for a moderator.
+
 ## Making the images again
 
 Everything is drawn from the real game and website, photographed by a headless Chromium

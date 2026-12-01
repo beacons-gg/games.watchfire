@@ -6,6 +6,8 @@
 
 Watchfire is a BBS-style door game played in a terminal, either on your own computer or over SSH. Fires burn at real places on the map. Every day you get three logs to keep them alive. Fires nobody tends go dark, and nobody can keep one going alone for long, so fires live because strangers chose them. A visit takes about a minute.
 
+**See the world's fires live at [watchfire.beacons.gg](https://watchfire.beacons.gg/)**, and find Watchfire in the beacons.gg [games directory](https://beacons.gg/games/watchfire-door).
+
 ![The main screen: an animated fire, 22 fires burning, and the fires nearest Edinburgh with how long each has left](docs/images/main.png)
 
 Watchfire runs on [Beacon](https://beacons.gg), where it has a page in the [games directory](https://beacons.gg/games/watchfire-door), and it's also an example of building a game on Beacon. Fires live in Beacon rooms, where room policies enforce the game rules. Beyond Beacon, Watchfire needs no dedicated game server.
@@ -59,7 +61,7 @@ A door is a shared SSH entry point into Watchfire, continuing the tradition of B
 
 ![The door's website: a world map with glowing fires, and the fires closest to going out](docs/images/website.png)
 
-Running a door is optional. Doors connect to existing Beacon servers, and players with the downloaded game connect to the same world directly.
+[watchfire.beacons.gg](https://watchfire.beacons.gg/) is this website, run on its own without a door ([the website alone](docs/run-a-door.md#the-website-alone)). Running a door is optional. Doors connect to existing Beacon servers, and players with the downloaded game connect to the same world directly.
 
 The door runs as a single Docker image, with the SSH game on port `2222` and its website on port `8080`. Its own data is stored in Postgres.
 
