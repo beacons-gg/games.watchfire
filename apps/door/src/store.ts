@@ -5,8 +5,7 @@ import postgres from "postgres";
 import type { SecureKeyStore } from "@beaconsgg/client-sdk";
 import { fileKeeperStore, fileKeyStore, KEY_FILE, readJson, serial, STATE_FILE, writePrivate } from "watchfire/local";
 import { emptyKeeper, type KeeperState, type KeeperStore } from "watchfire/session";
-import { setting } from "./env.ts";
-import { readOrCreate } from "./files.ts";
+import { readOrCreate, setting } from "@watchfire/core/service";
 
 /** The sysop's texts: the announcement and the ban list. */
 export type SysopText = "motd" | "bans";

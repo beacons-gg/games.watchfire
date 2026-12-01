@@ -133,7 +133,7 @@ describe("files", () => {
     const key = masterKey(store);
     assert.equal(key.length, 32);
     assert.deepEqual(masterKey(store), key, "the same one next time");
-    assert.throws(() => masterKey(inDatabase), /needs its master key/);
+    assert.throws(() => masterKey(inDatabase), /No master key/);
     env({ WATCHFIRE_DOOR_MASTER_KEY: KEY.toString("base64") }, () => assert.deepEqual(masterKey(inDatabase), KEY));
     env({ WATCHFIRE_DOOR_MASTER_KEY: KEY.toString("hex") }, () => assert.deepEqual(masterKey(inDatabase), KEY, "hex too"));
     env({ WATCHFIRE_DOOR_MASTER_KEY: "abc" }, () => assert.throws(() => masterKey(store), /32 bytes/));

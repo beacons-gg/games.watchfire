@@ -1,4 +1,4 @@
-# Only what the door's image build needs: sources, manifests and the lockfile.
+# Only what the images (the door, the DM) need to build: sources, manifests and the lockfile.
 **/node_modules
 **/dist
 .git

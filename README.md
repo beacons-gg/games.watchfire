@@ -94,6 +94,7 @@ packages/core     @watchfire/core: rules, fire policy, reading the world, Beacon
 apps/cli          The terminal game (Ink), run locally or inside a door
 apps/door         The SSH door, its storage, and the website's server
 apps/dashboard    The website (Vite + React)
+apps/dm           The DM: house keepers who tend fires so the world never goes quiet
 scripts/          Checks against real Beacon servers, seed fires, local test servers
 ```
 
@@ -108,6 +109,7 @@ scripts/          Checks against real Beacon servers, seed fires, local test ser
 | [beacon-integration.md](docs/beacon-integration.md) | How Watchfire uses Beacon: the fire policy, what the server enforces, several servers, profiles, and gotchas |
 | [architecture.md](docs/architecture.md) | The monorepo: the shared core, the game, the door, and the website |
 | [run-a-door.md](docs/run-a-door.md) | Running a door: Docker, settings, backups, sysop commands, and how it works |
+| [dm.md](docs/dm.md) | The DM: its house keepers, what they do, and running its Docker image |
 
 ## Credits
 

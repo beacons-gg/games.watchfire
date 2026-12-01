@@ -8,6 +8,8 @@
     ".": "./src/index.ts",
     "./flame": "./src/flame.ts",
     "./report": "./src/report.ts",
+    "./sealed": "./src/sealed.ts",
+    "./service": "./src/service.ts",
     "./time": "./src/time.ts",
     "./tuning": "./src/tuning.ts"
   },

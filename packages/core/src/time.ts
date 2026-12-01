@@ -2,6 +2,13 @@ import { FIRE_TUNING } from "./tuning.ts";
 
 export const DAY_SEC = 86400;
 
+/** Seconds in a Beacon duration such as a policy's claim TTL: "10m", "2d". */
+export function ttlSec(ttl: string): number {
+  const m = /^(\d+)([smhd])$/.exec(ttl.trim());
+  if (!m) throw new Error(`not a duration: "${ttl}"`);
+  return Number(m[1]) * { s: 1, m: 60, h: 3600, d: DAY_SEC }[m[2] as "s" | "m" | "h" | "d"];
+}
+
 /** The longest a fire can burn: what a full time bar means. */
 export const MAX_LIFE_SEC = FIRE_TUNING.baseSec + FIRE_TUNING.capacity * FIRE_TUNING.secPerLog;
 

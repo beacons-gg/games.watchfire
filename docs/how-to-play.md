@@ -74,6 +74,15 @@ The game asks **where you keep watch**: type a town or city and pick it from the
 
 **Working together.** One keeper's three logs a day add 12 hours, but a day is 24 hours: alone you can carry a fire into tomorrow, not forever. **Two keepers** keep pace with the clock. Pick fires other people are keeping, and tell them with a page.
 
+**The DM's house keepers.** Some of the keepers you'll meet belong to the DM (like a dungeon master's characters): a program that keeps the world from going quiet. It has a few dozen house keepers. Each plays by the same rules as you, three logs a day spent at a sensible hour where it "lives", and it never gets more say than any player. They:
+
+- **light fires at places with fun names** (Smokey Point, Hell, Toast, Burntisland…) when fewer than about 15 fires are burning;
+- **keep those fires going for a while**, then let them go dark, so the watch log has endings. If you join one of their fires, it's yours to keep going;
+- **lay a log on any fire that's about to go out**, yours included, up to three a day per fire, so a fire doesn't die just because its keepers slept in. They won't keep your fire going for you;
+- take embers, rake ashes and warm their hands like anyone else.
+
+House keepers look like any other keeper, with made-up names like "Amber Wren". Not every made-up name is a house keeper, though: that's also how a player shows up until they choose a name.
+
 **Nobody can cheat the fires.** The rules live inside each fire, on the Beacon server that holds it, and the server enforces them for everyone: no one can overfill a fire, take two embers, or feed a fire that's dark.
 
 ## Keys
