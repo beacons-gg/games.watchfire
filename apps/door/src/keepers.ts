@@ -1,11 +1,9 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { loadOrCreateWallet, revealRecoveryPhrase, type SecureKeyStore } from "@beaconsgg/client-sdk";
+import { loadOrCreateWallet, revealRecoveryPhrase } from "@beaconsgg/client-sdk";
 import type { Wallet } from "@beaconsgg/identity";
+import { loadMasterKey, sealed } from "@watchfire/core/sealed";
 import type { KeeperStore } from "watchfire/session";
-import { readOrCreate } from "./files.ts";
-import { setting } from "./env.ts";
 import type { DoorStore, FileStore } from "./store.ts";
 
 export interface Keeper {
@@ -48,31 +46,6 @@ export class Keepers {
   }
 }
 
-/** A key store whose values are sealed with AES-256-GCM: `v1:` + base64(iv | tag | ciphertext). */
-function sealed(store: SecureKeyStore, key: Buffer): SecureKeyStore {
-  const seal = (plain: string) => {
-    const iv = randomBytes(12);
-    const c = createCipheriv("aes-256-gcm", key, iv);
-    const body = Buffer.concat([c.update(plain, "utf8"), c.final()]);
-    return `v1:${Buffer.concat([iv, c.getAuthTag(), body]).toString("base64")}`;
-  };
-  const unseal = (stored: string) => {
-    if (!stored.startsWith("v1:")) throw new Error("unknown sealed keeper format");
-    const raw = Buffer.from(stored.slice(3), "base64");
-    const d = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12));
-    d.setAuthTag(raw.subarray(12, 28));
-    return Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString("utf8");
-  };
-  return {
-    getItem: async (k) => {
-      const v = await store.getItem(k);
-      return v === null ? null : unseal(v);
-    },
-    setItem: (k, v) => store.setItem(k, seal(v)),
-    deleteItem: (k) => store.deleteItem(k),
-  };
-}
-
 /**
  * The master key: WATCHFIRE_DOOR_MASTER_KEY itself, or the file WATCHFIRE_DOOR_MASTER_KEY_FILE
  * names (a Docker secret), or else, for a door kept in files, `<home>/master.key`, made on first
@@ -80,14 +53,5 @@ function sealed(store: SecureKeyStore, key: Buffer): SecureKeyStore {
  * where nobody would think to back it up.
  */
 export function masterKey(store: DoorStore): Buffer {
-  const value = setting("WATCHFIRE_DOOR_MASTER_KEY");
-  const file = setting("WATCHFIRE_DOOR_MASTER_KEY_FILE");
-  if (!value && !file && store.kind !== "files") throw new Error("A door kept in a database needs its master key: set WATCHFIRE_DOOR_MASTER_KEY_FILE (or WATCHFIRE_DOOR_MASTER_KEY)");
-  const source = value ? "WATCHFIRE_DOOR_MASTER_KEY" : (file ?? join((store as FileStore).home, "master.key"));
-  const text = value ?? (file ? readFileSync(file, "utf8") : readOrCreate(source, () => randomBytes(32).toString("base64")));
-  // Hex (openssl rand -hex 32: nothing a settings page could mangle) or base64.
-  const trimmed = text.trim();
-  const key = Buffer.from(trimmed, /^[0-9a-f]{64}$/i.test(trimmed) ? "hex" : "base64");
-  if (key.length !== 32) throw new Error(`${source} must hold 32 bytes, hex or base64`);
-  return key;
+  return loadMasterKey("WATCHFIRE_DOOR_MASTER_KEY", store.kind === "files" ? join((store as FileStore).home, "master.key") : undefined);
 }

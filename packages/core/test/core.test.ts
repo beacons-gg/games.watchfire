@@ -407,3 +407,10 @@ test("formatDistance: kilometres or miles, and 'here' under a kilometre either w
   assert.equal(formatDistance(1.7, "mi"), "1 mi");
   assert.equal(formatDistance(0.4, "mi"), "here");
 });
+
+test("ttlSec reads a Beacon duration", async () => {
+  const { ttlSec } = await import("../src/time.ts");
+  assert.equal(ttlSec("2d"), 2 * 86400);
+  assert.equal(ttlSec("10m"), 600);
+  assert.throws(() => ttlSec("soon"));
+});

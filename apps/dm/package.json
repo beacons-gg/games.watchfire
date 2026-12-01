@@ -1,0 +1,18 @@
+{
+  "name": "@watchfire/dm",
+  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Watchfire DM: house keepers who tend fires so the world never goes quiet.",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/dm.ts",
+    "build": "node build.ts"
+  },
+  "dependencies": {
+    "@beaconsgg/client-sdk": "^1.1.2",
+    "@beaconsgg/identity": "^1.1.2",
+    "@watchfire/core": "workspace:*",
+    "watchfire": "workspace:*"
+  }
+}

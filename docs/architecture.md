@@ -8,6 +8,7 @@ watchfire/
   apps/cli            the game's UI (Ink), run locally or inside the SSH door
   apps/door           the SSH server that hosts apps/cli per session, and the website's server
   apps/dashboard      the website: the game explained, world map, dying fires, the watch log
+  apps/dm             the DM: house keepers who tend fires so the world never goes quiet
   scripts/            spikes, seed fires, local test servers, the city list builder
 ```
 
@@ -30,9 +31,10 @@ Shared by everything:
 - `items.ts`: `mintItem`, `mintLog`, `mintEmbers`.
 - `fire.ts`: `readFire(room)` → `FireView`, judged by the clock (`ageFire`); `hostOf(roomId)`; `mergeLook` (a server that didn't answer keeps its last-known fires); `sortFires`; and `moveBlocker(move, fire, ctx)`, the one set of move rules that both greys out keys and explains a refused key press.
 - `turns.ts`: `logsLeft` / `spendLog`, the client-enforced logs-a-day rule.
-- `time.ts`: `formatDuration`, `clock`, `ago`, `stamp`, `shortDate`, `nowSec`.
+- `time.ts`: `ttlSec`, `formatDuration`, `clock`, `ago`, `stamp`, `shortDate`, `nowSec`.
 - `beacon.ts`: `connect({ servers, wallet })` returns the game's moves (`light`, `feed`, `collectEmber`, `warmHands`, `rakeAshes`, `fire`, `fires`, `displayName`, `setDisplayName`, `requestToJoin`) and the multi-server lookups (`serverOf`, `lightTargets`, `coverageAt`, `writableOrigin`, `readOnlyReason`, `watchFire`, `reorder`, `setMode`, `recheck`). `light` owns placement: the default server, the spread within a city, and refusing a chosen server that can't take the fire on top of the SDK client. It verifies each server's descriptor and reports a status per server (`ok`, `notHosting`, `keyChanged`, `unreachable`), plus membership and latency. Fires are read from every `ok` server; moves go only to servers the player can play on (`canPlayOn`: play mode, and a member where that applies), and anything else throws `ReadOnlyError` with the reason; new fires go to the play server that covers the place best (`selectCoveringServer`). Ops retry with the same nonce (`sendOpWithRetry`).
 - `servers.ts`: `SavedServer` (origin, mode, pinned key), `directoryServers()` for the beacons.gg directory, `coverageLabel`, `accessLabel`, `serverLabel`, `canPlayOn`, `canAskToJoin`, `isDown`, `needsRecheck`, `needsLook`, `downHosts`, `membershipChanges`, and the pure list edits behind the Servers screen: `pinStatuses` (trust on first use), `withServer`, `withoutServer`, `withMode`, `moveServer`.
+- For the apps that run as services, the door and the DM: `service.ts` (`@watchfire/core/service`), settings (`setting`, `numberSetting`, `listSetting`), the JSON log line, `pacedFetch` (spacing writes under Beacon's per-address limit) and `readOrCreate`; and `sealed.ts` (`@watchfire/core/sealed`), `sealed`, a wallet store sealed with a master key (AES-256-GCM), and `loadMasterKey`.
 - `profiles.ts`: `publishDisplayName`, which sets a name and keeps the rest of the player's profile.
 - `flame.ts` (`@watchfire/core/flame`): the fire animation's simulation (`FlameSim`, `FLAME_PALETTE`, `strengthFor`), with no imports, drawn by the CLI in half-blocks and by the website on a canvas.
 - `report.ts` (`@watchfire/core/report`): `WorldReport`, what the door's `/api/world` gives the website.
@@ -60,6 +62,10 @@ Also: `newsBetween`/`snapshotOf` (the news), `safeText`/`stripControls` (player 
 ## SSH door (`apps/door`)
 
 An `ssh2` server that renders the CLI's Ink app (`watchfire/app`, exported by `apps/cli` for the workspace) into each SSH channel, with a `Session` per player: a custodial keeper (or a guest) with its `revealPhrase`, a shared paced `fetch`, a UTC day, and its `door` extras (`online`, `onScreen`, `motd`, pages). What it keeps (host key, keepers, motd, bans, the website's watch log) goes through one `DoorStore` (`store.ts`): files in its home folder, or Postgres. The website (`site.ts`) runs inside the door or, with `WATCHFIRE_DOOR_PORT=0`, alone. See [run-a-door.md](run-a-door.md#how-it-works).
+
+## The DM (`apps/dm`)
+
+A cast of house keepers (30 by default), each a Beacon wallet sealed with the DM's master key, who play the game on a schedule: one bundled file in its own image, deployed apart from the door (`compose.dm.yaml`). `director.ts` is pure (the world and the DM's memory in, a visit's moves out) and holds every rule of how it plays; `places.ts` is where it lights fires; `dm.ts` is the loop that carries visits out; `store.ts` keeps its state and wallets in files. See [dm.md](dm.md).
 
 ## Dashboard (`apps/dashboard`)
 

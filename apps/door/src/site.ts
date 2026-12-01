@@ -2,7 +2,7 @@
 // its own (WATCHFIRE_DOOR_PORT=0) on a machine with no door: a public site for a door elsewhere.
 
 import type { Server } from "node:http";
-import { log } from "./env.ts";
+import { log } from "@watchfire/core/service";
 import { BIND, DOWNLOAD, FIRE_TYPE, JOIN, PUBLIC_PORT, SERVERS, WEB_PORT, WEB_ROOT } from "./settings.ts";
 import { openStore, type DoorStore } from "./store.ts";
 import { startWeb } from "./web.ts";

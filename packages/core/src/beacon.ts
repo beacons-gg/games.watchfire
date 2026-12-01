@@ -15,6 +15,7 @@ import { mintCinders, mintEmbers, mintLog } from "./items.ts";
 import { firePolicy } from "./policy.ts";
 import { readOnlyText, uncoveredText } from "./copy.ts";
 import { hostOf, readFire, type FireView, type RoomLike } from "./fire.ts";
+import { nowSec } from "./time.ts";
 import { jitter } from "./geo.ts";
 import { bareProfile, MAX_NAME, publishDisplayName, type NameResult } from "./profiles.ts";
 import {
@@ -320,7 +321,21 @@ export async function connect(opts: ConnectOptions): Promise<Watchfire> {
         item: mintLog(wallet, { kindling: true }),
       });
       if (!kindled.ok) throw new Error(`the kindling would not catch: ${kindled.error}`);
-      return (await fire(placed.id))!;
+      // The fire is lit. If reading it back fails, describe it from what was just done rather than
+      // lose it: the next look of the world brings the real thing.
+      const now = nowSec();
+      const did = wallet.account.did;
+      return (
+        (await fire(placed.id).catch(() => null)) ??
+        readFire({
+          id: placed.id,
+          name: name.slice(0, 64),
+          location: spot,
+          placedBy: did,
+          policy: { accept: { capacity: tuning.capacity } },
+          state: { logs: 1, placedAt: now, outAt: now + tuning.baseSec + tuning.secPerLog, contributors: { [did]: [] } },
+        }, now)
+      );
     },
 
     async feed(wallet, id) {

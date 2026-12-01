@@ -1,0 +1,43 @@
+# Deploy the Watchfire DM: house keepers who tend fires so the world never goes quiet. Apart from
+# the door, so it runs only where you choose:
+#
+#   echo "WATCHFIRE_DM_MASTER_KEY=$(openssl rand -hex 32)" >> .env   # back this up separately!
+#   docker compose -f compose.dm.yaml up -d --build
+#   docker compose -f compose.dm.yaml logs -f dm
+#
+# See docs/dm.md.
+name: watchfire-dm
+
+services:
+  dm:
+    build:
+      context: .
+      dockerfile: apps/dm/Dockerfile
+    image: ${WATCHFIRE_DM_IMAGE:-watchfire-dm:latest}
+    init: true
+    restart: unless-stopped
+    environment:
+      # Unset ones take the DM's own defaults (docs/dm.md).
+      WATCHFIRE_SERVERS:
+      WATCHFIRE_FIRE_TYPE:
+      WATCHFIRE_DM_CAST:
+      WATCHFIRE_DM_FIRES:
+      WATCHFIRE_DM_LIGHTS_PER_DAY:
+      WATCHFIRE_DM_TICK_MINUTES:
+      WATCHFIRE_DM_WRITES_PER_MINUTE:
+      WATCHFIRE_DM_DRY_RUN:
+      WATCHFIRE_DM_MASTER_KEY_FILE: /run/secrets/dm_master_key
+    secrets: [dm_master_key]
+    volumes:
+      - dm-data:/data
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+secrets:
+  # From the environment (.env, or the host's settings page), handed over as a file.
+  dm_master_key:
+    environment: WATCHFIRE_DM_MASTER_KEY
+
+volumes:
+  dm-data:

@@ -1,4 +1,4 @@
-import { requestOf } from "./request.ts";
+import { requestOf } from "@watchfire/core/service";
 
 /**
  * One read for the whole door. Every session reads the world every 30 seconds (discovery, then

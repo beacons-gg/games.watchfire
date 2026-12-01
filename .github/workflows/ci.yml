@@ -36,3 +36,5 @@ jobs:
         run: pnpm test
       - name: Bundle the game
         run: pnpm -C apps/cli run build
+      - name: Bundle the DM
+        run: pnpm -C apps/dm run build

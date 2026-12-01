@@ -19,6 +19,7 @@
     "packages/*/src",
     "apps/cli/src",
     "apps/door/src",
+    "apps/dm/src",
     "scripts"
   ]
 }

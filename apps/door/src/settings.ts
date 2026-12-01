@@ -3,12 +3,12 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEFAULT_SERVERS, DOWNLOAD_URL } from "@watchfire/core";
-import { numberSetting, setting } from "./env.ts";
+import { listSetting, numberSetting, setting } from "@watchfire/core/service";
 
 /** The game's ssh port; 0 for no door, the website alone. */
 export const PORT = numberSetting("WATCHFIRE_DOOR_PORT", 2222);
 export const BIND = setting("WATCHFIRE_DOOR_BIND") ?? "0.0.0.0";
-export const SERVERS = setting("WATCHFIRE_SERVERS")?.split(",").filter(Boolean) ?? [...DEFAULT_SERVERS];
+export const SERVERS = listSetting("WATCHFIRE_SERVERS") ?? [...DEFAULT_SERVERS];
 export const WRITES_PER_MINUTE = numberSetting("WATCHFIRE_DOOR_WRITES_PER_MINUTE", 100);
 /** The website (the dashboard and its /api/world): its port, 0 for none. */
 export const WEB_PORT = numberSetting("WATCHFIRE_WEB_PORT", 8080);

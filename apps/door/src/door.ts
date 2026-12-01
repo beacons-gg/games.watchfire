@@ -9,7 +9,7 @@
 // The door has no TTY of its own, so colors would be off: tell chalk the terminals on the other
 // end take truecolor before anything loads it.
 import { connect } from "node:net";
-import { log } from "./env.ts";
+import { log } from "@watchfire/core/service";
 
 const [command, ...args] = process.argv.slice(2);
 try {

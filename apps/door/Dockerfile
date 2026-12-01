@@ -15,6 +15,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json packages/core/
 COPY apps/cli/package.json apps/cli/
 COPY apps/door/package.json apps/door/
+COPY apps/dm/package.json apps/dm/
 COPY apps/dashboard/package.json apps/dashboard/
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile

@@ -8,8 +8,7 @@ import { memoryKeeperStore, type OnlineNode, type Page, type Session } from "wat
 import { nodeLabel } from "watchfire/ui";
 import { Bans } from "./bans.ts";
 import { Keepers, masterKey } from "./keepers.ts";
-import { pacedFetch } from "./pacer.ts";
-import { log, numberSetting } from "./env.ts";
+import { log, numberSetting, pacedFetch } from "@watchfire/core/service";
 import { BIND, FIRE_TYPE, PORT, SERVERS, WEB_PORT, WRITES_PER_MINUTE } from "./settings.ts";
 import { sharedReads } from "./shared.ts";
 import { startSite } from "./site.ts";
