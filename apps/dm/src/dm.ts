@@ -31,8 +31,9 @@ import { DmStore, homeOf, type CastMember, type DmState } from "./store.ts";
 const HOME = setting("WATCHFIRE_DM_HOME") ?? ".watchfire-dm";
 const SERVERS = listSetting("WATCHFIRE_SERVERS") ?? [...DEFAULT_SERVERS];
 const TYPE = setting("WATCHFIRE_FIRE_TYPE");
-const CAST_SIZE = numberSetting("WATCHFIRE_DM_CAST", 30);
-const TICK_MS = Math.max(1, numberSetting("WATCHFIRE_DM_TICK_MINUTES", 5)) * 60_000;
+// Enough logs for the target: a fire needs 6 a day to keep pace with the clock, a keeper has 3.
+const CAST_SIZE = numberSetting("WATCHFIRE_DM_CAST", 64);
+const TICK_MS = Math.max(1, numberSetting("WATCHFIRE_DM_TICK_MINUTES", 1)) * 60_000;
 const WRITES_PER_MINUTE = numberSetting("WATCHFIRE_DM_WRITES_PER_MINUTE", 30);
 const DRY_RUN = /^(1|true|yes|on)$/i.test(setting("WATCHFIRE_DM_DRY_RUN") ?? "");
 const SETTINGS: DmSettings = {
@@ -172,8 +173,8 @@ async function fillCast(store: DmStore, state: DmState): Promise<Map<string, Wal
       id,
       did: wallet.account.did,
       place: home.key,
-      // The first visits spread over the next half day, so the cast doesn't arrive at once.
-      nextVisitAt: now + Math.round(Math.random() * 12 * 3600),
+      // The first visits spread over the next two hours, so the cast doesn't arrive at once.
+      nextVisitAt: now + Math.round(Math.random() * 2 * 3600),
       logs: { logsUsed: 0 },
     });
     wallets.set(id, wallet);

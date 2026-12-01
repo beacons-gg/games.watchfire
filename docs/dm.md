@@ -6,13 +6,14 @@ It runs on its own, from its own Docker image, apart from the door, so you choos
 
 ## What its keepers do
 
-Each house keeper lives somewhere: it's a regular of one of the DM's places, and that sets its time zone. It comes by every 5 to 19 hours, never in the middle of its night, with **three logs a day** like anyone else (back at its own midnight). On each visit it:
+Each house keeper lives somewhere: it's a regular of one of the DM's places, and that sets its time zone. Its first visit is within two hours of joining the cast; after that it comes by every 5 to 19 hours, never in the middle of its night, with **three logs a day** like anyone else (back at its own midnight). On each visit it:
 
 1. **Rakes the ashes** of fires it kept that have gone dark.
-2. **Spends its logs where they're needed**, the most urgent first, and a little nearer home:
-   - **The DM's own fires** get topped up until they have a day and a half left, no more. Each fire the DM lights gets a **lifespan of 4 to 14 days**. After that the DM stops feeding it and lets it go dark (the watch log needs endings), unless players have laid logs on it, when it's theirs.
-   - **Anyone's fire about to go out** (under 12 hours left) gets a **rescue** log, three a day per fire at most across the whole cast. That slows a dying fire down, but its keepers still have to keep it.
-3. **Lights a new fire** if nothing needs a log and fewer than **15 fires** burn in the world, players' fires included. At most one per visit and six a day across the cast. It picks a place from [`apps/dm/src/places.ts`](../apps/dm/src/places.ts) with no fire burning there and that the DM hasn't lit in the last week, and lays the rest of its logs on it.
+2. **Spends its logs where they're needed**, in this order (and among equals, the fire closest to going out, then the nearest):
+   - **Rescues: anyone's fire about to go out** (under 12 hours left) gets a log, three a day per fire at most across the whole cast. That slows a dying fire down, but its keepers still have to keep it.
+   - **The DM's own fires with under 12 hours left.** Each fire the DM lights gets a **lifespan of 4 to 14 days**. After that the DM stops feeding it and lets it go dark (the watch log needs endings), unless players have laid logs on it, when it's theirs.
+   - **A new fire**, if fewer than **32** burn in the world, players' fires included. At most one per visit and 32 a day across the cast, so an empty world fills in a few hours. It picks a place from [`apps/dm/src/places.ts`](../apps/dm/src/places.ts) (70 of them) with no fire burning there and that the DM hasn't lit in the last week, and lays the rest of its logs on it.
+   - **Top-ups**: the DM's own fires get logs until they have a day and a half left, no more.
 4. Otherwise **keeps its logs**, like a person would.
 5. **Takes an ember** from fires it keeps that hold 5 logs (most of the time), and **warms its hands** at a fire or two, players' fires first.
 
@@ -20,7 +21,7 @@ It sets no profile names, so its keepers show up with made-up names ("Amber Wren
 
 ### How many keepers
 
-A fire needs 6 logs a day to keep pace with the clock, so 15 fires need about 90 logs a day: 30 keepers' worth. That's the default cast. With fewer, the DM's fires burn shorter lives.
+A fire needs 6 logs a day to keep pace with the clock, so 32 fires need about 192 logs a day: 64 keepers' worth. That's the default cast. With fewer, the DM's fires burn shorter lives.
 
 ### The places
 
@@ -55,10 +56,10 @@ docker compose -f compose.dm.yaml exec dm node dm.mjs status   # the cast, and t
 | Setting | Default | |
 | --- | --- | --- |
 | `WATCHFIRE_DM_MASTER_KEY` / `_FILE` | made in `/data` | 32 bytes, hex or base64, that seal the keepers' wallets |
-| `WATCHFIRE_DM_CAST` | `30` | How many keepers play. Lowering it rests the rest; raising it makes more |
-| `WATCHFIRE_DM_FIRES` | `15` | How many fires should burn in the world, players' included |
-| `WATCHFIRE_DM_LIGHTS_PER_DAY` | `6` | New fires the DM lights a day, at most |
-| `WATCHFIRE_DM_TICK_MINUTES` | `5` | How often it checks who's due a visit (1 at least) |
+| `WATCHFIRE_DM_CAST` | `64` | How many keepers play. Lowering it rests the rest; raising it makes more |
+| `WATCHFIRE_DM_FIRES` | `32` | How many fires should burn in the world, players' included |
+| `WATCHFIRE_DM_LIGHTS_PER_DAY` | `32` | New fires the DM lights a day, at most |
+| `WATCHFIRE_DM_TICK_MINUTES` | `1` | How often it checks who's due a visit (1 at least) |
 | `WATCHFIRE_DM_WRITES_PER_MINUTE` | `30` | Spaces its moves out, under Beacon's limit per address |
 | `WATCHFIRE_DM_DRY_RUN` | off | `1` (or `true`): plan visits and log them, make no moves |
 | `WATCHFIRE_SERVERS` | `https://9q72.beacons.gg` | Beacon servers, comma-separated |

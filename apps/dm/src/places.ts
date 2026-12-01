@@ -2,7 +2,8 @@
 // game's own city list (packages/core/data/cities.json), at that town's coordinates, so the label
 // the game gives the fire is the town in its name. The tests check every one.
 //
-// Left out on purpose: towns known for deadly real fires (Paradise, California; Gatlinburg).
+// Left out on purpose: towns known for deadly real fires (Paradise, California; Gatlinburg), and
+// Flint, Michigan (its water crisis; Flint in Wales is here instead).
 
 export interface Place {
   /** A stable key, kept in the DM's state: don't rename one that's been used. */
@@ -44,6 +45,23 @@ export const PLACES: readonly Place[] = [
   { key: "winterset", name: "Winterset Fireside", town: "Winterset", lat: 41.3308, lng: -94.0138 },
   { key: "fogo", name: "Fogo Island Fire", town: "Fogo Island", lat: 49.7165, lng: -54.1698 },
   { key: "embrun-on", name: "Embrun Embers", town: "Embrun", lat: 45.2757, lng: -75.2727 },
+  { key: "woodburn", name: "Woodburn, Naturally", town: "Woodburn", lat: 45.1437, lng: -122.8554 },
+  { key: "logan", name: "A Log for Logan", town: "Logan", lat: 41.7355, lng: -111.8344 },
+  { key: "ignace", name: "Ignace Ignites", town: "Ignace", lat: 49.4163, lng: -91.659 },
+  { key: "oil-city", name: "The Oil City Lamp", town: "Oil City", lat: 41.434, lng: -79.7064 },
+  { key: "coal-city", name: "Coal City Cookout", town: "Coal City", lat: 41.2878, lng: -88.2856 },
+  { key: "fryeburg", name: "The Fryeburg Fry-Up", town: "Fryeburg", lat: 44.0165, lng: -70.9806 },
+  { key: "kiln", name: "The Kiln at Kiln", town: "Kiln", lat: 30.4091, lng: -89.435 },
+  { key: "winter-haven", name: "A Winter Haven", town: "Winter Haven", lat: 28.0222, lng: -81.7329 },
+  { key: "warm-springs", name: "Warm Springs Warmth", town: "Warm Springs", lat: 44.7635, lng: -121.2662 },
+  { key: "ashtabula", name: "Ashtabula Ashes", town: "Ashtabula", lat: 41.865, lng: -80.7898 },
+  { key: "cold-lake", name: "Cold Lake, Warm Fire", town: "Cold Lake", lat: 54.4653, lng: -110.1815 },
+  { key: "snow-hill", name: "Snow Hill Bonfire", town: "Snow Hill", lat: 38.1771, lng: -75.3927 },
+  { key: "asheville", name: "Asheville Embers", town: "Asheville", lat: 35.601, lng: -82.554 },
+  { key: "lighthouse-point", name: "Lighthouse Point Beacon", town: "Lighthouse Point", lat: 26.2756, lng: -80.0873 },
+  { key: "chillicothe", name: "Chili Night in Chillicothe", town: "Chillicothe", lat: 39.3331, lng: -82.9824 },
+  { key: "kindersley", name: "Kindersley Kindling", town: "Kindersley", lat: 51.4668, lng: -109.1682 },
+  { key: "coldstream", name: "Coldstream Campfire", town: "Coldstream", lat: 50.2165, lng: -119.2023 },
   // Europe
   { key: "hell", name: "The Fires of Hell", town: "Hell", lat: 63.4458, lng: 10.9009 },
   { key: "burnley", name: "Burnley Beacon", town: "Burnley", lat: 53.8, lng: -2.2333 },
@@ -56,12 +74,22 @@ export const PLACES: readonly Place[] = [
   { key: "chilly", name: "A Fire for Chilly Nights", town: "Chilly", lat: 45.9919, lng: 5.9548 },
   { key: "embrun-fr", name: "Embers of Embrun", town: "Embrun", lat: 44.5639, lng: 6.4953 },
   { key: "hot", name: "Hot, Albania", town: "Hot", lat: 42.3619, lng: 19.4442 },
+  { key: "flint", name: "Flint and Steel", town: "Flint", lat: 53.2449, lng: -3.1323 },
+  { key: "bakewell", name: "Baked in Bakewell", town: "Bakewell", lat: 53.2134, lng: -1.6748 },
+  { key: "cookstown", name: "Cookstown Cookout", town: "Cookstown", lat: 54.6431, lng: -6.7459 },
+  { key: "lampeter", name: "The Lampeter Lamp", town: "Lampeter", lat: 52.1129, lng: -4.0804 },
+  { key: "warminster", name: "Warminster Warmth", town: "Warminster", lat: 51.2043, lng: -2.1787 },
+  { key: "burnham", name: "Burnham Burns", town: "Burnham", lat: 51.5353, lng: -0.6658 },
+  { key: "hotton", name: "Hotton Hearth", town: "Hotton", lat: 50.2674, lng: 5.4461 },
   // Elsewhere
   { key: "hell-cayman", name: "Hell's Front Porch", town: "Hell", lat: 19.3801, lng: -81.4069 },
   { key: "batman", name: "The Batman Signal", town: "Batman", lat: 37.8874, lng: 41.1322 },
   { key: "ushuaia", name: "Tierra del Fuego", town: "Ushuaia", lat: -54.8108, lng: -68.3159 },
   { key: "bright", name: "Burning Bright", town: "Bright", lat: -36.73, lng: 146.9598 },
   { key: "warmbad", name: "Warmbad Fire", town: "Warmbad", lat: -28.4461, lng: 18.7357 },
+  { key: "lightning-ridge", name: "Struck at Lightning Ridge", town: "Lightning Ridge", lat: -29.4274, lng: 147.9786 },
+  { key: "burnie", name: "Burnie Bonfire", town: "Burnie", lat: -41.0558, lng: 145.9038 },
+  { key: "embleton", name: "Embleton Glow", town: "Embleton", lat: -31.9035, lng: 115.909 },
 ];
 
 /** Fires the DM lights are placed within this many metres of the town, so the label stays the town. */
