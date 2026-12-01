@@ -11,7 +11,8 @@
 //   3. Then it lets them go dark. "The fire at Hell went dark after 9 days" is part of the game.
 //      Once a fire's lifespan is up, the DM stops feeding it, unless players have joined it, when
 //      it's theirs and gets only the rescues anyone's fire gets.
-//   4. While fewer fires burn than the target, it lights new ones at fun places, a few a day.
+//   4. While fewer fires burn than the target, it lights new ones at fun places, ahead of topping
+//      up fires in no danger, so an empty world fills in hours rather than days.
 
 import { ageFire, DAY_SEC, distanceKm, FIRE_TUNING, LOW_SEC, moveBlocker, ttlSec, type FireView, type LatLng, type Move } from "@watchfire/core";
 import { PLACES, type Place } from "./places.ts";
@@ -23,7 +24,10 @@ export interface DmSettings {
   lightsPerDay: number;
   /** The DM keeps its living fires burning at least this far ahead (seconds). */
   horizonSec: number;
-  /** A fire it doesn't tend gets a rescue log when it has less than this left (seconds). */
+  /**
+   * A fire it doesn't tend gets a rescue log when it has less than this left, and its own fires
+   * need a log before anything else is lit (seconds).
+   */
   rescueBelowSec: number;
   /** Rescue logs one fire gets from the DM in a day, at most. */
   rescuesPerDay: number;
@@ -34,8 +38,8 @@ export interface DmSettings {
 }
 
 export const DEFAULT_SETTINGS: DmSettings = {
-  targetFires: 15,
-  lightsPerDay: 6,
+  targetFires: 32,
+  lightsPerDay: 32,
   horizonSec: 36 * 3600,
   // When the game starts calling a fire "low".
   rescueBelowSec: LOW_SEC,
@@ -137,6 +141,15 @@ export function planVisit(v: Visit): Action[] {
       const key = [why === "rescue" ? 0 : 1, f.secondsLeft, distanceKm(v.home, f.location)];
       if (!best || before(key, best.key)) best = { f, why, key };
     }
+    // Short of fires: light one ahead of a top-up that can wait.
+    const lightsToday = memory.lights.filter((l) => now - l.at < DAY_SEC).length;
+    const burning = fires.filter((f) => f.phase === "burning").length;
+    const mayLight = v.mayLight !== false && burning < settings.targetFires && lightsToday < settings.lightsPerDay;
+    const urgent = best && (best.why === "rescue" || best.f.secondsLeft < settings.rescueBelowSec);
+    if (mayLight && !urgent) {
+      const place = freePlace(fires, memory, now, settings, rand);
+      if (place) return [...actions, { kind: "light", place }];
+    }
     if (best) {
       const f = best.f;
       actions.push({ kind: "feed", fire: f.id, why: best.why });
@@ -147,13 +160,6 @@ export function planVisit(v: Visit): Action[] {
       if (best.why === "rescue") rescues.push({ at: now, fire: f.id });
       logs--;
       continue;
-    }
-    // Nothing needs a log: light one, if the world is short of fires.
-    const lightsToday = memory.lights.filter((l) => now - l.at < DAY_SEC).length;
-    const burning = fires.filter((f) => f.phase === "burning").length;
-    if (v.mayLight !== false && burning < settings.targetFires && lightsToday < settings.lightsPerDay) {
-      const place = freePlace(fires, memory, now, settings, rand);
-      if (place) return [...actions, { kind: "light", place }];
     }
     // Keep the rest: a person doesn't throw logs on fires that don't need them.
     break;

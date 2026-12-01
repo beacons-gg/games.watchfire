@@ -65,7 +65,7 @@ An `ssh2` server that renders the CLI's Ink app (`watchfire/app`, exported by `a
 
 ## The DM (`apps/dm`)
 
-A cast of house keepers (30 by default), each a Beacon wallet sealed with the DM's master key, who play the game on a schedule: one bundled file in its own image, deployed apart from the door (`compose.dm.yaml`). `director.ts` is pure (the world and the DM's memory in, a visit's moves out) and holds every rule of how it plays; `places.ts` is where it lights fires; `dm.ts` is the loop that carries visits out; `store.ts` keeps its state and wallets in files. See [dm.md](dm.md).
+A cast of house keepers (64 by default), each a Beacon wallet sealed with the DM's master key, who play the game on a schedule: one bundled file in its own image, deployed apart from the door (`compose.dm.yaml`). `director.ts` is pure (the world and the DM's memory in, a visit's moves out) and holds every rule of how it plays; `places.ts` is where it lights fires; `dm.ts` is the loop that carries visits out; `store.ts` keeps its state and wallets in files. See [dm.md](dm.md).
 
 ## Dashboard (`apps/dashboard`)
 

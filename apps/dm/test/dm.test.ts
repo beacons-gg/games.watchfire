@@ -84,6 +84,15 @@ describe("the DM's keepers", () => {
     assert.equal(planVisit(visit(many, empty(), { settings })).filter((a) => a.kind === "light").length, 0);
   });
 
+  test("light ahead of a top-up that can wait, but not ahead of a fire in danger", () => {
+    const settings = { ...DEFAULT_SETTINGS, targetFires: 15 };
+    const fine = fire("fine", 20 * H);
+    assert.deepEqual(planVisit(visit([fine], tend(empty(), fine), { settings })).map((a) => a.kind), ["light"]);
+    const low = fire("low", 5 * H);
+    const actions = planVisit(visit([low], tend(empty(), low), { settings }));
+    assert.deepEqual(actions.map((a) => a.kind), ["feed", "feed", "light"], "two logs take it past 12h, then it lights");
+  });
+
   test("don't light where a fire burns or the DM lit lately", () => {
     const [a, b] = PLACES;
     const burningAtA = fire("a", 10 * H, { location: { lat: a!.lat, lng: a!.lng } });
