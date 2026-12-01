@@ -22,7 +22,7 @@ ssh -p 2222 localhost
 
 **Back up `WATCHFIRE_MASTER_KEY` off the host.** It seals every keeper's recovery phrase and lives nowhere else: lose it and every keeper the door holds is lost (players who took theirs home keep them). The database password is fixed when `db` first initializes its volume.
 
-The build needs only public npm. To run a prebuilt image instead, push it to a registry and set `WATCHFIRE_IMAGE`. For a LAN-only door, reserve the host's address and don't forward the ports; the door still needs outbound internet to reach the Beacon servers.
+The build needs only public npm. **Or skip the build:** every release publishes the image, for x64 and ARM, as `ghcr.io/beacons-gg/watchfire-door` (tagged with the version, and `latest`). Set `WATCHFIRE_IMAGE=ghcr.io/beacons-gg/watchfire-door:latest` in `.env`, then `docker compose pull && docker compose up -d`; do the same to update. For a LAN-only door, reserve the host's address and don't forward the ports; the door still needs outbound internet to reach the Beacon servers.
 
 **Dokploy:** make it a **Docker Compose** app, not Stack (Swarm can't source secrets from the environment). Put `WATCHFIRE_MASTER_KEY`, `WATCHFIRE_DB_PASSWORD` and any settings in its Environment tab. Publish 2222 as raw TCP, not through the HTTP proxy; 8080 can go through the proxy.
 
@@ -105,6 +105,8 @@ To serve the website without a door on that machine (the game's public site, say
 COMPOSE_FILE=compose.yaml:compose.site.yaml
 WATCHFIRE_JOIN=ssh -p 2222 door.example.com    # a door it advertises; unset, it offers only the download
 ```
+
+To run the released image rather than build it, add `WATCHFIRE_IMAGE=ghcr.io/beacons-gg/watchfire-door:latest` and use `docker compose pull && docker compose up -d`, to start it and to update it.
 
 Only 8080 is published. No database, master key or keepers; the watch log goes in the `site-data` volume. It reads the same Beacon servers (`WATCHFIRE_SERVERS`), so it shows what players see.
 

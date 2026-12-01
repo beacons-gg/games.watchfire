@@ -8,7 +8,9 @@
 # node_modules at run time.
 
 # --- build: install, bundle the door into one file, build the website -----------------------------
-FROM node:24-bookworm-slim AS build
+# Always on the machine doing the build: what it makes is plain JavaScript, the same for every
+# platform, so an arm64 image is built without emulation.
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS build
 WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -20,7 +22,7 @@ COPY apps/dashboard/package.json apps/dashboard/
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 COPY . .
-RUN pnpm -C apps/door run build && pnpm -C apps/dashboard run build
+RUN pnpm -C apps/door run build && pnpm -C apps/dashboard run build && mkdir /data
 
 # --- run ------------------------------------------------------------------------------------
 FROM node:24-bookworm-slim
@@ -35,7 +37,7 @@ COPY --from=build /src/apps/door/dist/ ./
 COPY --from=build /src/apps/dashboard/dist/ ./web/
 # The door keeps its data in Postgres (WATCHFIRE_DOOR_DATABASE_URL), or else in files in /data,
 # a volume, so a plain `docker run` doesn't lose its keepers with the container.
-RUN mkdir /data && chown node:node /data
+COPY --from=build --chown=node:node /data /data
 USER node
 VOLUME /data
 # 2222: the game, over ssh. 8080: the website (the game explained, and its world live).
