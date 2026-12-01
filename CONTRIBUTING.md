@@ -68,7 +68,7 @@ Set `version` in `apps/cli/package.json`, commit, then tag and push:
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-The [release workflow](.github/workflows/release.yml) checks that the tag matches, runs the tests, builds executables for Windows, macOS (Apple silicon and Intel) and Linux (x64 and ARM) with Bun, runs each on its own OS, and publishes them as a GitHub release. A tag with a suffix (`v0.2.0-rc.1`) makes a pre-release.
+The [release workflow](.github/workflows/release.yml) checks that the tag matches, runs the tests, builds executables for Windows, macOS (Apple silicon and Intel) and Linux (x64 and ARM) with Bun, runs each on its own OS, and publishes them as a GitHub release. It also pushes the door's Docker image (which serves the website alone, too) and the DM's to GitHub's container registry, `ghcr.io/beacons-gg/watchfire-door` and `ghcr.io/beacons-gg/watchfire-dm`, for x64 and ARM, tagged with the version and `latest`. A tag with a suffix (`v0.2.0-rc.1`) makes a pre-release, whose images aren't tagged `latest`.
 
 - Each OS builds its own. Only on Windows does Bun give the executable the game's icon and details, and only on macOS can `codesign` sign the Mac ones so they run.
 - The Mac builds are ad-hoc signed, not with an Apple Developer ID, so players unblock them once (the release notes say how).

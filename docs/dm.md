@@ -34,11 +34,10 @@ docker compose -f compose.dm.yaml up -d --build
 docker compose -f compose.dm.yaml logs -f dm
 ```
 
-Or with the image alone:
+Every release publishes the image, for x64 and ARM, as `ghcr.io/beacons-gg/watchfire-dm` (tagged with the version, and `latest`). To run that rather than build it, set `WATCHFIRE_DM_IMAGE=ghcr.io/beacons-gg/watchfire-dm:latest` in `.env` and use `docker compose -f compose.dm.yaml pull && docker compose -f compose.dm.yaml up -d`. Or with the image alone:
 
 ```sh
-docker build -f apps/dm/Dockerfile -t watchfire-dm .
-docker run -d --name watchfire-dm -v watchfire-dm:/data -e WATCHFIRE_DM_MASTER_KEY=<hex> watchfire-dm
+docker run -d --name watchfire-dm -v watchfire-dm:/data -e WATCHFIRE_DM_MASTER_KEY=<hex> ghcr.io/beacons-gg/watchfire-dm:latest
 ```
 
 Try it first with `WATCHFIRE_DM_DRY_RUN=1`: it reads the real world and logs what each keeper would do, without making a move. Or play on test fires that normal play never shows: `WATCHFIRE_FIRE_TYPE=watchfire-dev`.
