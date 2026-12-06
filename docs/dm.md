@@ -45,7 +45,7 @@ Try it first with `WATCHFIRE_DM_DRY_RUN=1`: it reads the real world and logs wha
 
 **Its data** lives in `/data` (a volume): `dm.json` (the cast, and what it remembers: the fires it lit, when, and its rescues) and `keys.json` (each keeper's wallet, every value sealed with the master key). Lose the volume and the DM starts over with a new cast; lose the master key and the old cast's wallets can't be opened. Without a master key it makes one in `/data/master.key`, which is fine for trying it out but keeps the key next to what it seals.
 
-**Its log** is one JSON line per event: `keeper` (a keeper made), `start`, `visit` (who, and the moves they made), `refused` (a move a server turned down, and why), `error`, `stuck` (the loop stopped answering, so it exits and the container restarts), `stop`. A visit where every move failed is tried again in half an hour.
+**Its log** is one JSON line per event: `keeper` (a keeper made), `start`, `visit` (who, and the moves they made), `refused` (a move a server turned down, and why), `unreachable` / `reachable` (the servers that aren't answering, when that changes), `error`, `stuck` (the loop stopped answering, so it exits and the container restarts), `stop`. A visit where every move failed is tried again in half an hour. When no server answers, keepers don't visit (an unseen world looks empty, and they'd try to light fires everywhere): they stay due, and the DM connects afresh in 10 minutes. A server that stops answering gets a fresh connect within 10 minutes too, and one that was down is checked on every look, as the game does. Keepers only light where a server that answered would take the fire.
 
 ```sh
 docker compose -f compose.dm.yaml exec dm node dm.mjs status   # the cast, and the fires it lit

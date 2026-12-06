@@ -85,6 +85,11 @@ export interface Visit {
   settings: DmSettings;
   /** False once the keeper has lit a fire this visit: one a visit. */
   mayLight?: boolean;
+  /**
+   * Whether a server the DM plays on would take a fire at a place right now. A place it wouldn't
+   * isn't tried: a failed light still counts against the place's cooldown.
+   */
+  covers?: (place: Place) => boolean;
   rand?: () => number;
 }
 
@@ -96,11 +101,21 @@ const SAME_PLACE_KM = 5;
 /** Whether players (anyone outside the cast) have laid logs on a fire. */
 const hasPlayers = (f: FireView, cast: ReadonlySet<string>) => f.keepers.some((k) => !cast.has(k));
 
-/** A place the DM may light now: none burning there, not lit lately. Null when none is free. */
-export function freePlace(fires: readonly FireView[], memory: Memory, now: number, settings: DmSettings, rand = Math.random): Place | null {
+/**
+ * A place the DM may light now: a server covers it, none burning there, not lit lately. Null when
+ * none is free.
+ */
+export function freePlace(
+  fires: readonly FireView[],
+  memory: Memory,
+  now: number,
+  settings: DmSettings,
+  rand = Math.random,
+  covers: (place: Place) => boolean = () => true,
+): Place | null {
   const lit = fires.filter((f) => f.outAt > now);
   const recent = new Set(memory.lights.filter((l) => now - l.at < settings.placeCooldownSec).map((l) => l.place));
-  const free = PLACES.filter((p) => !recent.has(p.key) && !lit.some((f) => distanceKm(f.location, p) < SAME_PLACE_KM));
+  const free = PLACES.filter((p) => !recent.has(p.key) && !lit.some((f) => distanceKm(f.location, p) < SAME_PLACE_KM) && covers(p));
   return free.length ? free[Math.floor(rand() * free.length)]! : null;
 }
 
@@ -147,7 +162,7 @@ export function planVisit(v: Visit): Action[] {
     const mayLight = v.mayLight !== false && burning < settings.targetFires && lightsToday < settings.lightsPerDay;
     const urgent = best && (best.why === "rescue" || best.f.secondsLeft < settings.rescueBelowSec);
     if (mayLight && !urgent) {
-      const place = freePlace(fires, memory, now, settings, rand);
+      const place = freePlace(fires, memory, now, settings, rand, v.covers);
       if (place) return [...actions, { kind: "light", place }];
     }
     if (best) {
