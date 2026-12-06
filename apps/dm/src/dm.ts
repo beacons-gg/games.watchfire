@@ -12,9 +12,11 @@ import {
   connect,
   DEFAULT_SERVERS,
   formatDuration,
+  isDown,
   keeperName,
   logsLeft,
   mergeLook,
+  needsRecheck,
   nowSec,
   spendLog,
   WORLD_CELLS,
@@ -44,6 +46,8 @@ const SETTINGS: DmSettings = {
 
 /** A visit whose every move failed (servers down, say) is tried again this soon (seconds). */
 const RETRY_SEC = 30 * 60;
+/** When no server answers, or one stops answering, the DM connects afresh this soon (seconds). */
+const RECONNECT_SEC = 10 * 60;
 /** The loop beats after every tick and every visit; this long without a beat, it's stuck. */
 const STUCK_MS = 3 * TICK_MS + 15 * 60_000;
 
@@ -122,27 +126,58 @@ async function run() {
   }
 
   let wf: Watchfire | null = null;
-  let connectedAt = 0;
+  // Connect afresh every six hours, to pick up servers that changed, or sooner (below).
+  let reconnectAt = 0;
+  // No server answered: keepers wait until then, still due.
+  let waitUntil = 0;
+  let down = "";
   let fires: FireView[] = [];
   while (!stopping) {
     beat();
     try {
       const now = nowSec();
       const due = state.cast.slice(0, CAST_SIZE).filter((k) => k.nextVisitAt <= now);
-      if (due.length) {
-        // A fresh connect every six hours picks up servers that came back or changed.
-        if (!wf || now - connectedAt > 6 * 3600) {
+      if (due.length && now >= waitUntil) {
+        if (!wf || now >= reconnectAt) {
           wf = await connect({ servers: SERVERS, fetch: pacedFetch(WRITES_PER_MINUTE), ...(TYPE ? { type: TYPE } : {}) });
-          connectedAt = now;
+          reconnectAt = now + 6 * 3600;
         }
-        fires = mergeLook(fires, await wf.fires(WORLD_CELLS));
-        state.memory = prune(state.memory, fires, now, SETTINGS);
-        const cast = new Set(state.cast.map((c) => c.did));
-        for (const k of shuffle(due)) {
-          if (stopping) break;
-          fires = await visit(wf, k, wallets.get(k.id)!, cast, state, fires);
-          await store.save(state);
-          beat();
+        const conn = wf;
+        const look = await conn.fires(WORLD_CELLS);
+        const failed = new Set(look.failedHosts);
+        // Servers that were down at connect, and those that stopped answering since. Logged when it
+        // changes, not every tick it lasts.
+        const downNow = [...new Set([...conn.statuses.filter(isDown).map((s) => s.host ?? s.origin), ...failed])].sort();
+        if (downNow.join(",") !== down) log(downNow.length ? "unreachable" : "reachable", { servers: downNow });
+        down = downNow.join(",");
+        // One that answered at connect and not now: connect afresh soon, to see it as down (or back).
+        if (look.failedHosts.some((h) => conn.statuses.some((s) => s.host === h && s.state === "ok"))) {
+          reconnectAt = Math.min(reconnectAt, now + RECONNECT_SEC);
+        }
+        if (!look.answeredHosts.length) {
+          // No server answered, so the world looks empty when it isn't: lighting would only fail
+          // (and use up places), and the fires that need logs can't be seen. Wait, and connect afresh.
+          wf = null;
+          waitUntil = now + RECONNECT_SEC;
+        } else {
+          fires = mergeLook(fires, look);
+          state.memory = prune(state.memory, fires, now, SETTINGS);
+          // Where a keeper may light, and the server that takes it: the first that would and answered.
+          const lightAt = new Map<string, string>();
+          for (const p of PLACES) {
+            const target = conn.lightTargets(p).find((t) => !failed.has(t.host ?? t.origin));
+            if (target) lightAt.set(p.key, target.origin);
+          }
+          const cast = new Set(state.cast.map((c) => c.did));
+          for (const k of shuffle(due)) {
+            if (stopping) break;
+            fires = await visit(conn, k, wallets.get(k.id)!, cast, lightAt, state, fires);
+            await store.save(state);
+            beat();
+          }
+          // A server that was down (or a membership that was pending) has changed: connect afresh,
+          // as the game and the door do.
+          if (conn.statuses.some(needsRecheck) && (await conn.recheck())) wf = null;
         }
       }
     } catch (e) {
@@ -184,13 +219,32 @@ async function fillCast(store: DmStore, state: DmState): Promise<Map<string, Wal
 }
 
 /** One keeper's visit: plan it, carry it out, and book the next. Returns the world as it now is. */
-async function visit(wf: Watchfire, k: CastMember, wallet: Wallet, cast: ReadonlySet<string>, state: DmState, fires: FireView[]): Promise<FireView[]> {
+async function visit(
+  wf: Watchfire,
+  k: CastMember,
+  wallet: Wallet,
+  cast: ReadonlySet<string>,
+  lightAt: ReadonlyMap<string, string>,
+  state: DmState,
+  fires: FireView[],
+): Promise<FireView[]> {
   const now = nowSec();
   const home = homeOf(k);
   const tz = tzOf(home);
   const today = localDay(now, tz);
   const plan = (mayLight: boolean) =>
-    planVisit({ me: k.did, home, logsLeft: logsLeft(k.logs, today), cast, fires, memory: state.memory, now, settings: SETTINGS, mayLight });
+    planVisit({
+      me: k.did,
+      home,
+      logsLeft: logsLeft(k.logs, today),
+      cast,
+      fires,
+      memory: state.memory,
+      now,
+      settings: SETTINGS,
+      mayLight,
+      covers: (p) => lightAt.has(p.key),
+    });
   const done: string[] = [];
   let failed = 0;
   let actions = plan(true);
@@ -201,7 +255,7 @@ async function visit(wf: Watchfire, k: CastMember, wallet: Wallet, cast: Readonl
       continue;
     }
     try {
-      const fire = await act(wf, wallet, a, k, today, state, now);
+      const fire = await act(wf, wallet, a, k, today, state, now, lightAt.get(a.kind === "light" ? a.place.key : ""));
       if (fire) fires = [...fires.filter((f) => f.id !== fire.id), fire];
       done.push(describe(a, fires));
       // A plan ends at a light: plan the rest of the visit with the fire now in the world.
@@ -218,11 +272,21 @@ async function visit(wf: Watchfire, k: CastMember, wallet: Wallet, cast: Readonl
 }
 
 /** One move, and the fire as it is afterwards (null if it couldn't be read). Throws when a server refuses it. */
-async function act(wf: Watchfire, wallet: Wallet, a: Action, k: CastMember, today: string, state: DmState, now: number): Promise<FireView | null> {
+async function act(
+  wf: Watchfire,
+  wallet: Wallet,
+  a: Action,
+  k: CastMember,
+  today: string,
+  state: DmState,
+  now: number,
+  /** For a light: the server to light on. */
+  origin?: string,
+): Promise<FireView | null> {
   if (a.kind === "light") {
     // Counted as lit even if it fails, so a place the servers won't take isn't tried every visit.
     state.memory.lights.push({ at: now, place: a.place.key });
-    const fire = await wf.light(wallet, { lat: a.place.lat, lng: a.place.lng }, a.place.name, undefined, PLACE_SPREAD_METERS);
+    const fire = await wf.light(wallet, { lat: a.place.lat, lng: a.place.lng }, a.place.name, origin, PLACE_SPREAD_METERS);
     k.logs = spendLog(k.logs, today);
     state.memory.tended[fire.id] = { place: a.place.key, litAt: now, retireAt: retireAt(now, SETTINGS) };
     return fire;

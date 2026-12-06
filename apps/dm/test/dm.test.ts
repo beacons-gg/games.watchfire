@@ -101,6 +101,16 @@ describe("the DM's keepers", () => {
     assert.equal(freePlace([burningAtA], { ...memory, lights: [...memory.lights, { at: NOW - H, place: b!.key }] }, NOW, DEFAULT_SETTINGS), null);
   });
 
+  test("don't try to light where no server would take it (a failed light still uses up the place)", () => {
+    const [a, b] = PLACES;
+    assert.notEqual(a!.key, b!.key);
+    const onlyB = (p: { key: string }) => p.key === b!.key;
+    assert.equal(freePlace([], empty(), NOW, DEFAULT_SETTINGS, Math.random, onlyB)?.key, b!.key);
+    // Every server down: nothing is covered, so nothing is lit, and its logs wait.
+    const settings = { ...DEFAULT_SETTINGS, targetFires: 4 };
+    assert.deepEqual(planVisit(visit([], empty(), { settings, covers: () => false })), []);
+  });
+
   test("rake their logs back, take embers they've earned, and warm their hands", () => {
     const dark = fire("dark", -H, { keepers: [ME] });
     const kept = fire("kept", 30 * H, { keepers: [ME], logs: FIRE_TUNING.emberAt });
